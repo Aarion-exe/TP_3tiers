@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Login / Inscription</title>
+  <style>
+    body { font-family: sans-serif; max-width: 400px; margin: 80px auto; }
+    input { display: block; width: 100%; margin: 8px 0; padding: 8px; }
+    button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+    #message { margin-top: 15px; color: green; }
+  </style>
+</head>
+<body>
+  <h2>Connexion / Inscription</h2>
+  <input type="email" id="email" placeholder="Email" />
+  <input type="password" id="password" placeholder="Mot de passe" />
+  <button onclick="register()">S'inscrire</button>
+  <button onclick="login()">Se connecter</button>
+  <p id="message"></p>
+
+  <script>
+    const msg = document.getElementById('message');
+
+    async function register() {
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value
+        })
+      });
+      const data = await res.json();
+      msg.textContent = data.message || data.error;
+      msg.style.color = res.ok ? 'green' : 'red';
+    }
+
+    async function login() {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        localStorage.setItem('token', data.token);
+        msg.style.color = 'green';
+        msg.textContent = 'Connecté ! Token stocké.';
+      } else {
+        msg.style.color = 'red';
+        msg.textContent = data.error;
+      }
+    }
+  </script>
+</body>
+</html>
